@@ -1,0 +1,45 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: lexinsights-dashboard
+    restart: unless-stopped
+    environment:
+      LEXINSIGHTS_PGHOST: postgres
+      LEXINSIGHTS_PGPORT: 5432
+      LEXINSIGHTS_PGDATABASE: ${LEXINSIGHTS_PGDATABASE:-lexinsights}
+      LEXINSIGHTS_PGUSER: ${LEXINSIGHTS_PGUSER:-postgres}
+      LEXINSIGHTS_PGPASSWORD: ${LEXINSIGHTS_PGPASSWORD:-postgres}
+      LEXINSIGHTS_PGSSLMODE: disable
+      STREAMLIT_SERVER_HEADLESS: "true"
+      STREAMLIT_SERVER_PORT: 8501
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./data/raw:/app/data/raw
+      - ./outputs:/app/outputs
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:16
+    container_name: lexinsights-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${LEXINSIGHTS_PGDATABASE:-lexinsights}
+      POSTGRES_USER: ${LEXINSIGHTS_PGUSER:-postgres}
+      POSTGRES_PASSWORD: ${LEXINSIGHTS_PGPASSWORD:-postgres}
+    ports:
+      - "${LEXINSIGHTS_PGPORT:-5432}:5432"
+    volumes:
+      - lexinsights_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${LEXINSIGHTS_PGUSER:-postgres} -d ${LEXINSIGHTS_PGDATABASE:-lexinsights}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  lexinsights_postgres_data:

@@ -1,0 +1,1 @@
+TRUNCATE TABLE feature_events, sessions, cases, users RESTART IDENTITY CASCADE;

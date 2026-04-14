@@ -1,0 +1,13 @@
+.git/
+.github/
+.venv/
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.log
+
+.env
+data/raw/
+outputs/
+tests/
